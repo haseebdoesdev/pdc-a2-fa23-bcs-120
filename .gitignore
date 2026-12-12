@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+model/
+out/
+.stage/
+.kaggle/
+kaggle.json
+*.pt
+
+# local-only files (instructor PDF, original emailed config)
+Assignment-2-PDC.pdf
+/FA23-BCS-120.json
