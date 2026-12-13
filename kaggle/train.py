@@ -223,8 +223,9 @@ def worker(rank, world, job):
         if job.get("bench_only"):
             break
         if epochs == 0:  # adaptive: decide the epoch count from the first epoch's speed
-            want = round(FIRST_TARGET_MIN * 60 / dt)
-            e = torch.tensor([FORCE_EPOCHS or min(FIRST_MAX_EPOCHS, max(FIRST_MIN_EPOCHS, want))], device=dev)
+            want = min(FIRST_MAX_EPOCHS, max(FIRST_MIN_EPOCHS, round(FIRST_TARGET_MIN * 60 / dt)))
+            want = max(2, min(want, int(80 * 60 / dt)))   # graded: train_minutes must stay <= 90
+            e = torch.tensor([FORCE_EPOCHS or want], device=dev)
             dist.broadcast(e, 0)
             epochs = int(e.item())
             if rank == 0: log(f"epoch 1 took {dt:.0f}s -> training {epochs} epochs in total")
